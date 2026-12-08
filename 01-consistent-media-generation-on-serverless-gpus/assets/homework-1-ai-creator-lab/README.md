@@ -22,13 +22,25 @@ The goal is to explore prompt consistency, reproducible generation, inference la
 
 ### Generated assets
 
-| Scene 1 | Scene 2 |
+| **Scene 01 — Planning** | **Scene 02 — Scriptwriting** |
 |---|---|
-| ![Asset 01](asset-01.png)<br>**Planning** | ![Asset 02](asset-02.png)<br>**Scriptwriting** |
-| ![Asset 03](asset-03.png)<br>**Idea organization** | ![Asset 04](asset-04.png)<br>**Storyboarding** |
-| ![Asset 05](asset-05.png)<br>**Voice recording** | ![Asset 06](asset-06.png)<br>**Video editing** |
-| ![Asset 07](asset-07.png)<br>**Digital illustration** | ![Asset 08](asset-08.png)<br>**Cloud computing** |
-| ![Asset 09](asset-09.png)<br>**Video review** | ![Asset 10](asset-10.png)<br>**Project presentation** |
+| ![Asset 01](asset-01.png) | ![Asset 02](asset-02.png) |
+
+| **Scene 03 — Idea organization** | **Scene 04 — Storyboarding** |
+|---|---|
+| ![Asset 03](asset-03.png) | ![Asset 04](asset-04.png) |
+
+| **Scene 05 — Voice recording** | **Scene 06 — Video editing** |
+|---|---|
+| ![Asset 05](asset-05.png) | ![Asset 06](asset-06.png) |
+
+| **Scene 07 — Digital illustration** | **Scene 08 — Cloud computing** |
+|---|---|
+| ![Asset 07](asset-07.png) | ![Asset 08](asset-08.png) |
+
+| **Scene 09 — Video review** | **Scene 10 — Project presentation** |
+|---|---|
+| ![Asset 09](asset-09.png) | ![Asset 10](asset-10.png) |
 
 ## 3. Generation architecture
 
