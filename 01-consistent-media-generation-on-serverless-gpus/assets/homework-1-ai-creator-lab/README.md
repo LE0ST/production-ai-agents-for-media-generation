@@ -152,19 +152,21 @@ The observed average infrastructure cost was approximately **$0.024 per generate
 
 This is an average for the complete experiment, not the marginal inference cost of a single image. The billing dashboard reports rounded resource usage.
 
-No exact historical GPU hourly rate is assumed in this report.
+The exact historical GPU hourly rate cannot be recovered from the rounded Billing values; an approximate rate is derived below.
 
 ### Hourly price and Homework 1 projection
 
-The Nebius Endpoint configuration displayed an estimated total price of **$0.81/hour** on 2026-12-06. This is the full configured Endpoint estimate, kept separate from the GPU-only rate used for the course-style projection.
+The Nebius Endpoint configuration displayed an estimated total price of **$0.81/hour** on 2026-12-06. This is the full configured Endpoint estimate and is kept separate from the GPU-hour rate used for the course-style projection.
 
 Billing recorded **$0.19** for GPU usage and **0.30 GPU-hours** (rounded). Their ratio gives an approximate GPU hourly rate:
 
-$$
+$
 P_{GPU} = 0.19 / 0.30 = \$0.633333/hour
-$$
+$
 
-This is an estimate derived from rounded billing values, not a verified exact historical preemptible price. The metrics record therefore keeps `exact_compute_rate_verified` set to `false`.
+This estimate is inferred from rounded Billing values, not a verified exact historical preemptible rate. The metrics record therefore keeps `exact_compute_rate_verified` set to `false`.
+
+The official Lesson 05 model projects cost as `F/N + c` using a price per GPU-hour. For this course-style calculation, the inferred GPU rate is used rather than the full Endpoint estimate. CPU, RAM, disk and other billed components remain documented in the actual-billing table but are not included in this GPU-only projection.
 
 Following the course methodology:
 
@@ -190,7 +192,9 @@ $$
 
 **Projected GPU-only cost: approximately $0.00057348 per asset.**
 
-The $0.81/hour Endpoint estimate is retained as a separate infrastructure pricing reference and is not substituted for the GPU-only rate in this calculation.
+**Homework 1 — Question 7:** enter `0.00057348` USD per asset at N = 1000. This is the value calculated from the rounded GPU billing estimate and recorded in `metrics.json`.
+
+The $0.81/hour Endpoint estimate is retained as a separate infrastructure pricing reference and is not substituted for the GPU-hour rate in this calculation.
 
 ## 8. Experiment artifacts
 
