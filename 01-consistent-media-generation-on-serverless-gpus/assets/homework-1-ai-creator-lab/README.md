@@ -1,16 +1,16 @@
-\# AI Creator Lab — 10-Asset Generation
+# AI Creator Lab — 10-Asset Generation
 
 
 
-A generative AI experiment exploring multi-scene visual storytelling with a recurring character, powered by \*\*Sana 1.6B\*\* on \*\*Nebius Serverless AI\*\*.
+A generative AI experiment exploring multi-scene visual storytelling with a recurring character, powered by **Sana 1.6B** on **Nebius Serverless AI**.
 
 
 
-\## 1. Project overview
+## 1. Project overview
 
 
 
-AI Creator Lab is a custom experiment developed as part of the DataTalksClub \*Production AI Agents for Media Generation\* course.
+AI Creator Lab is a custom experiment developed as part of the DataTalksClub *Production AI Agents for Media Generation* course.
 
 
 
@@ -26,23 +26,23 @@ The goal is to explore prompt consistency, reproducible generation, inference la
 
 
 
-\## 2. Visual concept
+## 2. Visual concept
 
 
 
-\*\*Character:\*\* A small red fox with a white chest, round brass spectacles, and a green knitted scarf.
+**Character:** A small red fox with a white chest, round brass spectacles, and a green knitted scarf.
 
 
 
-\*\*Art direction:\*\* Watercolor storybook illustration, soft painterly texture, warm colors.
+**Art direction:** Watercolor storybook illustration, soft painterly texture, warm colors.
 
 
 
-\*\*Story:\*\* An educational video production journey.
+**Story:** An educational video production journey.
 
 
 
-\### Generated assets
+### Generated assets
 
 
 
@@ -50,7 +50,7 @@ The goal is to explore prompt consistency, reproducible generation, inference la
 
 |---|---|
 
-| !\[Asset 01](asset-01.png) | !\[Asset 02](asset-02.png) |
+| ![Asset 01](asset-01.png) | ![Asset 02](asset-02.png) |
 
 | Planning | Scriptwriting |
 
@@ -60,7 +60,7 @@ The goal is to explore prompt consistency, reproducible generation, inference la
 
 |---|---|
 
-| !\[Asset 03](asset-03.png) | !\[Asset 04](asset-04.png) |
+| ![Asset 03](asset-03.png) | ![Asset 04](asset-04.png) |
 
 | Idea organization | Storyboarding |
 
@@ -70,7 +70,7 @@ The goal is to explore prompt consistency, reproducible generation, inference la
 
 |---|---|
 
-| !\[Asset 05](asset-05.png) | !\[Asset 06](asset-06.png) |
+| ![Asset 05](asset-05.png) | ![Asset 06](asset-06.png) |
 
 | Voice recording | Video editing |
 
@@ -80,7 +80,7 @@ The goal is to explore prompt consistency, reproducible generation, inference la
 
 |---|---|
 
-| !\[Asset 07](asset-07.png) | !\[Asset 08](asset-08.png) |
+| ![Asset 07](asset-07.png) | ![Asset 08](asset-08.png) |
 
 | Digital illustration | Cloud computing |
 
@@ -90,13 +90,13 @@ The goal is to explore prompt consistency, reproducible generation, inference la
 
 |---|---|
 
-| !\[Asset 09](asset-09.png) | !\[Asset 10](asset-10.png) |
+| ![Asset 09](asset-09.png) | ![Asset 10](asset-10.png) |
 
 | Video review | Project presentation |
 
 
 
-\## 3. Generation architecture
+## 3. Generation architecture
 
 
 
@@ -104,25 +104,25 @@ The experiment uses a local Jupyter notebook to communicate with a remotely host
 
 
 
-\*\*Pipeline:\*\*
+**Pipeline:**
 
 
 
-1\. Define a shared character description.
+1. Define a shared character description.
 
-2\. Create ten scene-specific prompts.
+2. Create ten scene-specific prompts.
 
-3\. Send generation requests to the Nebius Serverless AI Endpoint.
+3. Send generation requests to the Nebius Serverless AI Endpoint.
 
-4\. Generate and save ten PNG images.
+4. Generate and save ten PNG images.
 
-5\. Record latency, seeds, prompts, SHA-256 hashes, and asset metadata.
+5. Record latency, seeds, prompts, SHA-256 hashes, and asset metadata.
 
-6\. Export experiment metrics to JSON.
+6. Export experiment metrics to JSON.
 
 
 
-\### Infrastructure
+### Infrastructure
 
 
 
@@ -138,7 +138,7 @@ The experiment uses a local Jupyter notebook to communicate with a remotely host
 
 | Model | Sana 1.6B |
 
-| Model ID | `Efficient-Large-Model/Sana\_1600M\_1024px\_diffusers` |
+| Model ID | `Efficient-Large-Model/Sana_1600M_1024px_diffusers` |
 
 | GPU | NVIDIA L40S |
 
@@ -152,7 +152,7 @@ The experiment uses a local Jupyter notebook to communicate with a remotely host
 
 
 
-\## 4. Experimental configuration
+## 4. Experimental configuration
 
 
 
@@ -186,11 +186,11 @@ Each image uses a different seed to explore the resulting visual variations.
 
 
 
-\## 5. Generation results
+## 5. Generation results
 
 
 
-\### Latency measurements
+### Latency measurements
 
 
 
@@ -220,7 +220,7 @@ Each image uses a different seed to explore the resulting visual variations.
 
 
 
-\### Performance summary
+### Performance summary
 
 
 
@@ -240,7 +240,7 @@ Each image uses a different seed to explore the resulting visual variations.
 
 
 
-\*\*Observations\*\*
+**Observations**
 
 
 
@@ -248,9 +248,9 @@ Most requests completed in approximately three seconds. Two generations presente
 
 
 
-\- Asset 04: 40.0476 seconds.
+- Asset 04: 40.0476 seconds.
 
-\- Asset 06: 45.9292 seconds.
+- Asset 06: 45.9292 seconds.
 
 
 
@@ -258,7 +258,7 @@ These outliers are retained in the measurements and included in the mean. The me
 
 
 
-\## 6. Endpoint startup measurements
+## 6. Endpoint startup measurements
 
 
 
@@ -282,7 +282,7 @@ The second interval includes model file fetching, weight loading, and pipeline i
 
 
 
-\## 7. Infrastructure billing
+## 7. Infrastructure billing
 
 
 
@@ -304,11 +304,11 @@ The Nebius Billing dashboard reported the following total for the experiment:
 
 | Public IP | $0.00 |
 
-| \*\*Total\*\* | \*\*$0.24\*\* |
+| **Total** | **$0.24** |
 
 
 
-The observed average infrastructure cost was approximately \*\*$0.024 per generated asset\*\*, calculated by dividing the reported total by ten.
+The observed average infrastructure cost was approximately **$0.024 per generated asset**, calculated by dividing the reported total by ten.
 
 
 
@@ -384,7 +384,7 @@ The original generation run is preserved separately in the notebook's `code/runs
 
 
 
-\## 9. Reproducibility and integrity
+## 9. Reproducibility and integrity
 
 
 
@@ -392,17 +392,17 @@ The experiment records:
 
 
 
-\- Individual prompts and seeds.
+- Individual prompts and seeds.
 
-\- Generation latency for each asset.
+- Generation latency for each asset.
 
-\- SHA-256 hashes.
+- SHA-256 hashes.
 
-\- Model and generation configuration.
+- Model and generation configuration.
 
-\- Asset metadata.
+- Asset metadata.
 
-\- Endpoint environment information.
+- Endpoint environment information.
 
 
 
@@ -418,7 +418,7 @@ Re-running the generation requires an active compatible Endpoint and valid local
 
 
 
-\## 10. Limitations
+## 10. Limitations
 
 
 
@@ -434,24 +434,24 @@ The latency measurements also reflect a small sample of ten requests and should 
 
 
 
-\## 11. Acknowledgements
+## 11. Acknowledgements
 
 
 
-Developed as a practical experiment for the \*\*DataTalksClub — Production AI Agents for Media Generation\*\* course.
+Developed as a practical experiment for the **DataTalksClub — Production AI Agents for Media Generation** course.
 
 
 
-\- Course repository: https://github.com/DataTalksClub/production-ai-agents-for-media-generation
+- Course repository: https://github.com/DataTalksClub/production-ai-agents-for-media-generation
 
-\- Infrastructure: Nebius Serverless AI
+- Infrastructure: Nebius Serverless AI
 
-\- Image generation model: Sana 1.6B
-
-
-
-\---
+- Image generation model: Sana 1.6B
 
 
 
-\*AI Creator Lab — Exploring generative AI, visual storytelling, and reproducible media generation.\*
+---
+
+
+
+*AI Creator Lab — Exploring generative AI, visual storytelling, and reproducible media generation.*
