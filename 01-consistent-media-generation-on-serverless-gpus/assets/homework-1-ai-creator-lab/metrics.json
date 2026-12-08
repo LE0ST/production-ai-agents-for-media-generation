@@ -1,0 +1,142 @@
+{
+    "schema_version":  1,
+    "mode":  "endpoint",
+    "startup_s":  137.283,
+    "ready_wait_s":  48.083,
+    "load_s":  null,
+    "latency_s":  [
+                      3.1663,
+                      2.8319,
+                      3.0746,
+                      40.0476,
+                      3.0742,
+                      45.9292,
+                      3.0543,
+                      3.1274,
+                      3.0614,
+                      3.051
+                  ],
+    "billable_s":  null,
+    "billing_basis":  "unavailable",
+    "config":  {
+                   "model":  "Efficient-Large-Model/Sana_1600M_1024px_diffusers",
+                   "idea":  "AI Creator Lab",
+                   "prompts":  [
+                                   "A small red fox with a white chest, round brass spectacles and a green knitted scarf, watercolor storybook illustration, soft painterly texture, warm colors, no text, no logos, no watermark. Planning an educational video at a wooden desk with blank storyboard cards.",
+                                   "A small red fox with a white chest, round brass spectacles and a green knitted scarf, watercolor storybook illustration, soft painterly texture, warm colors, no text, no logos, no watermark. Writing a video script in a notebook beside an open laptop.",
+                                   "A small red fox with a white chest, round brass spectacles and a green knitted scarf, watercolor storybook illustration, soft painterly texture, warm colors, no text, no logos, no watermark. Organizing creative ideas using colorful sticky notes.",
+                                   "A small red fox with a white chest, round brass spectacles and a green knitted scarf, watercolor storybook illustration, soft painterly texture, warm colors, no text, no logos, no watermark. Drawing a sequence of video storyboard frames.",
+                                   "A small red fox with a white chest, round brass spectacles and a green knitted scarf, watercolor storybook illustration, soft painterly texture, warm colors, no text, no logos, no watermark. Recording a narration with a professional studio microphone.",
+                                   "A small red fox with a white chest, round brass spectacles and a green knitted scarf, watercolor storybook illustration, soft painterly texture, warm colors, no text, no logos, no watermark. Editing video clips on a computer with a colorful timeline.",
+                                   "A small red fox with a white chest, round brass spectacles and a green knitted scarf, watercolor storybook illustration, soft painterly texture, warm colors, no text, no logos, no watermark. Creating digital illustrations in a cozy creative studio.",
+                                   "A small red fox with a white chest, round brass spectacles and a green knitted scarf, watercolor storybook illustration, soft painterly texture, warm colors, no text, no logos, no watermark. Learning about cloud computing in a futuristic GPU server room.",
+                                   "A small red fox with a white chest, round brass spectacles and a green knitted scarf, watercolor storybook illustration, soft painterly texture, warm colors, no text, no logos, no watermark. Reviewing a finished educational video wearing headphones.",
+                                   "A small red fox with a white chest, round brass spectacles and a green knitted scarf, watercolor storybook illustration, soft painterly texture, warm colors, no text, no logos, no watermark. Presenting a creative AI project in a small home studio."
+                               ],
+                   "seeds":  [
+                                 7,
+                                 8,
+                                 9,
+                                 10,
+                                 11,
+                                 12,
+                                 13,
+                                 14,
+                                 15,
+                                 16
+                             ],
+                   "size":  "512x512",
+                   "params":  {
+                                  "width":  512,
+                                  "height":  512,
+                                  "num_inference_steps":  20,
+                                  "guidance_scale":  4.5,
+                                  "negative_prompt":  ""
+                              },
+                   "gpu_platform":  "gpu-l40s-a",
+                   "region":  "eu-north1",
+                   "preset":  "1 GPU - 8 CPUs - 32 GiB RAM",
+                   "execution":  "Preemptible Endpoint"
+               },
+    "env":  {
+                "driver":  null,
+                "cuda":  null,
+                "torch":  null,
+                "diffusers":  null,
+                "peak_vram_gb":  null,
+                "gpu":  "L40S"
+            },
+    "assets":  [
+                   {
+                       "file":  "asset-01.png",
+                       "bytes":  380815,
+                       "sha256":  "181efa180c926df22ddf157a1314f2ecc72628ef922b7b9e3e060b78b9fa9314"
+                   },
+                   {
+                       "file":  "asset-02.png",
+                       "bytes":  296025,
+                       "sha256":  "c70f5ef948496977908b45add7bf80900e0c28fb75c02a3105247ea5e8eae6f6"
+                   },
+                   {
+                       "file":  "asset-03.png",
+                       "bytes":  353829,
+                       "sha256":  "b7e2ecb7e2468a6f00eba09c486af810ce5c909abc7dec2682424a6f31b40a3b"
+                   },
+                   {
+                       "file":  "asset-04.png",
+                       "bytes":  331970,
+                       "sha256":  "02af9cd94a702f322e0fa321c428ad2c5f7630341031512458d5f9e6d767dee6"
+                   },
+                   {
+                       "file":  "asset-05.png",
+                       "bytes":  394089,
+                       "sha256":  "42f235163f37b79ef596d3542c5e803b2efd8ee7c50efdb8c11b7e32967d8d97"
+                   },
+                   {
+                       "file":  "asset-06.png",
+                       "bytes":  483190,
+                       "sha256":  "996af7bb32d9dd944fcdfe96cf7d837145230846e43bbb6ea531d673ac79438b"
+                   },
+                   {
+                       "file":  "asset-07.png",
+                       "bytes":  315403,
+                       "sha256":  "e8516571e8540ff30a1e0e73d714910af315050913e79d3047aec108d5abc9e6"
+                   },
+                   {
+                       "file":  "asset-08.png",
+                       "bytes":  528921,
+                       "sha256":  "17190f21b08e16a98ce187125c10775780823c54a32cab338d412dac97415fd2"
+                   },
+                   {
+                       "file":  "asset-09.png",
+                       "bytes":  345290,
+                       "sha256":  "34768e9950e1411ca73fce8cc8d4dbc29fd80a073b8d06cdba408ae887a623ad"
+                   },
+                   {
+                       "file":  "asset-10.png",
+                       "bytes":  354026,
+                       "sha256":  "159c2dff1d0282bd139c541e171159611c11ce64632b9a9ebf797bf2d1637a1e"
+                   }
+               ],
+    "status":  "completed",
+    "billing":  {
+                    "actual_billed_usd":  0.24,
+                    "endpoint_hourly_estimate_usd":  0.81,
+                    "exact_compute_rate_verified":  false,
+                    "gpu_cost_usd":  0.19,
+                    "cpu_cost_usd":  0.01,
+                    "ram_cost_usd":  0.02,
+                    "disk_cost_usd":  0.02,
+                    "gpu_usage_hours":  0.3,
+                    "gpu_rate_usd_per_hour_approx":  0.63333333333333341,
+                    "fixed_cost_usd":  0.0326106851851852195122222222,
+                    "variable_cost_per_asset_usd":  0.000540866666666667236,
+                    "projected_cost_per_asset_n1000_usd":  0.0005734773518518524555122222,
+                    "pricing_note":  "GPU-only projection using rounded Nebius Billing usage; CPU, RAM and disk excluded from the course-style calculation."
+                },
+    "asset_count":  10,
+    "median_s":  3.0744,
+    "mean_s":  11.04179,
+    "total_generation_s":  110.4179,
+    "cold_start_s":  185.366
+}

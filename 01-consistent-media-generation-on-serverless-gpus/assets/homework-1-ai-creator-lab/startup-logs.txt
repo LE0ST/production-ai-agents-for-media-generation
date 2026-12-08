@@ -1,0 +1,10 @@
+﻿22:42:31.649 Provisioning resources for the workload
+22:43:44.711 Workload initialization started
+22:44:41.848 Starting workload container
+22:44:48.932 Started server process [1]
+22:44:48.932 Loading Sana 1.6B
+22:45:32.643 Fetching model files
+22:45:33.280 Loading weights
+22:45:35.363 Loading pipeline components
+22:45:37.015 ready in 48.1s
+22:45:37.015 Application startup complete
