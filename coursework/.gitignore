@@ -1,0 +1,14 @@
+# Local-only experimental runs and provenance archives
+**/raw-runs/
+**/provenance-local/
+
+# Temporary local directories and Python/Jupyter caches
+.tmp-*/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local environment files (preserve tracked templates)
+.env
+.env.*
+!.env.example
