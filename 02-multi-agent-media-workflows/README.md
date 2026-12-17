@@ -97,11 +97,3 @@ nebius ai job list
 Did you take notes? You can share them here:
 
 * Add your notes here!
-
-## Homework 2: recorded experiments
-
-The [GPU tools notebook](code/03-gpu-tools.ipynb) records a media agent starting a Sana Endpoint, generating an image and stopping the Endpoint (three tool calls). A separate H100 Job generated four keyframes in one batch; the recorded estimate was 196.6 seconds at $2.07 per GPU-hour, or $0.1130 total and $0.0283 per image. This estimate excludes non-GPU charges. An Endpoint remains running until stopped, while a Job runs a batch and finishes. Clean up resources after execution.
-
-The [judge notebook](code/04-judge-loop.ipynb) separates the media agent and an image-review agent. Reviews are cached and a code-level gate allows video only after a PASS. Its fixtures are in [assets/judge-fixtures](assets/judge-fixtures/). A shortened brief returned one PASS in three reviews. With the complete brief and `MODEL_NAME`, a fresh run matched all 15 reference verdicts (five per image). An earlier 14/15 result came from a notebook with a potentially duplicated restriction and an uncertain kernel state; model responses may also vary. In Q6, both first-batch images received RETRY; the one-batch limit refused another batch and the recorded clips value was `None`. This is separate from the recorded two-batch replay.
-
-To reproduce, follow [environment preparation](01-environment-preparation.md), install the notebook dependencies, configure the Nebius CLI and object storage for GPU work, and supply `NEBIUS_API_KEY` privately in `code/.env` using [the example](code/.env.example). Model calls incur token charges; Endpoint and Job cells incur GPU charges. The judge uses local replay fixtures and does not require a GPU. Run cells deliberately rather than using Run All. The `code/` directory contains the notebooks and shared `agent_utils.py`, `gpu_utils.py`, `gen.py`, and `job_gen.py` helpers.
