@@ -13,17 +13,42 @@ This folder documents my Module 2 engineering work, split cleanly between:
 ## Architecture Diagram (`ai-creator-lab/`)
 
 ```mermaid
-flowchart LR
-    C[Scene Selection & Config<br/>CONFIRM_GPU_RUN=False default] --> O[PydanticAI Orchestrator Agent]
-    O -->|MAX_IMAGES_PER_JOB = 4<br/>GPU_JOB_LOCK| J[Nebius Spot H100 Job<br/>santa-worker:v0.1.0]
-    J -->|Pre-load check| D[diagnose_cuda: Conv2d cuDNN probe]
-    D -->|Verified backend| S[Sana 1.6B Inference + VAE Forward Hook]
-    S -->|Upload PNGs + metrics.json| B[(Nebius Object Storage S3)]
-    B -->|download_verified_job:<br/>temp stage + PIL/JSON checks + atomic rename| L[Local Run Artifacts]
-    L --> V[VLM Judge Agent: GLM-5.3-Flash<br/>StrictBool Review + StoryboardChecks]
-    V -->|PASS| P[Record Accepted Scene]
-    V -->|RETRY & retries < 1| O
-    V -->|RETRY & budget exhausted| F[Halt Scene Without Fabricating PASS]
+flowchart TB
+    subgraph G1["Control & Orchestration"]
+        direction TB
+        C["Scene Selection & Config<br/>CONFIRM_GPU_RUN=False default"]
+        O["PydanticAI Orchestrator<br/>MAX_IMAGES_PER_JOB=4 · GPU_JOB_LOCK"]
+        C --> O
+    end
+
+    subgraph G2["Nebius Spot H100 Job (santa-worker:v0.1.0)"]
+        direction TB
+        D["diagnose_cuda()<br/>Pre-load Conv2d cuDNN probe"]
+        S["Sana 1.6B Inference<br/>+ VAE Forward Hook"]
+        D -->|"Verified backend"| S
+    end
+
+    subgraph G3["Storage & Verified Ingestion"]
+        direction TB
+        B[("Nebius Object Storage (S3)")]
+        I["download_verified_job()<br/>Temp stage · PIL/JSON checks · Atomic rename"]
+        L["Local Run Artifacts"]
+        B --> I --> L
+    end
+
+    subgraph G4["VLM Quality Gate"]
+        direction TB
+        V["VLM Judge (GLM-5.3-Flash)<br/>StrictBool Review + StoryboardChecks"]
+        P["Accept Scene (PASS)"]
+        F["Halt Scene (Budget Exhausted)<br/>No fabricated PASS"]
+        V -->|"PASS"| P
+        V -->|"RETRY (budget exhausted)"| F
+    end
+
+    O -->|"Submit batch"| D
+    S -->|"Upload PNGs + metrics.json"| B
+    L --> V
+    V -->|"RETRY (retries < 1)"| O
 ```
 
 ---
