@@ -11,7 +11,7 @@ Personal coursework, serverless GPU benchmarks, and multi-agent reliability expe
 | Module | Scope & My Contribution | Status | Primary Links |
 |---|---|---|---|
 | **Module 1 — Serverless GPUs** | 10-asset character-story pipeline on a preemptible L40S Endpoint (`Sana 1.6B`), cold-start & latency profiling, itemized Nebius billing vs. `N=1000` projection | Completed (Graded) | [HW1 Report](01-consistent-media-generation-on-serverless-gpus/assets/homework-1-ai-creator-lab/README.md) · [Metrics JSON](01-consistent-media-generation-on-serverless-gpus/assets/homework-1-ai-creator-lab/metrics.json) · [HW1 Notebook](coursework/01-homework-ai-creator-lab/hw1-ai-creator-lab.ipynb) |
-| **Module 2 — Multi-Agent Media Workflows** | PydanticAI GPU tools (Endpoints + Spot H100 Jobs), structured VLM judge & deterministic video gate, plus *AI Creator Lab* v2.1 custom worker (`Conv2d` cuDNN probe, verified S3 staging/rollback, curated gallery, 12 offline tests) | Completed (v2.1 Offline-Tested) | [Module 2 Report](coursework/02-homework-media-agent/README.md) · [AI Creator Lab Code](coursework/02-homework-media-agent/ai-creator-lab/hw2-ai-creator-lab.ipynb) · [Recorded Lessons 2.3–2.4](coursework/02-homework-media-agent/official-lessons/03-gpu-tools-recorded.ipynb) |
+| **Module 2 — Multi-Agent Media Workflows** | PydanticAI GPU tools (Endpoints + Spot H100 Jobs), structured VLM judge & video gate, plus modular *AI Creator Lab* (`ai_creator_lab/`, standalone worker, verified S3 ingestion, `167` pytest tests + `14` legacy checks) | Completed (Modularized, Offline-Tested) | [Module 2 Report](coursework/02-homework-media-agent/README.md) · [AI Creator Lab Docs](coursework/02-homework-media-agent/ai-creator-lab/README.md) · [Recorded Lessons 2.3–2.4](coursework/02-homework-media-agent/official-lessons/03-gpu-tools-recorded.ipynb) |
 | **Module 3 — Batch Scale & Spot Recovery** | Parallel Spot Jobs, interruption recovery, cost-per-usable-output optimization | Planned | [Coursework Folder](coursework/03-homework-batch-scale/README.md) · [Official Module 3](03-batch-media-generation-at-scale/README.md) |
 | **Module 4 — Evals, Tracing & Production** | Golden sets, MLflow tracing, SLOs & readiness review | Planned | [Official Module 4](04-evaluation-observability-production/README.md) |
 | **Capstone Project** | End-to-end multimodal agent (2+ GPU models, evals, tracing, SLO, cost report) | Planned | [Capstone Folder](coursework/capstone/README.md) · [Official Spec](projects/README.md) |
@@ -34,24 +34,28 @@ Personal coursework, serverless GPU benchmarks, and multi-agent reliability expe
   - Endpoint agent executed 3 tool calls (`start_endpoint` → `generate_image` → `stop_endpoint`; `RUNNING` in `149.2 s`, `STOPPED` in `43 s`).
   - Spot H100 batch Jobs (`santa-worker:v0.1.0`, S3 `/data` mount, `MAX_OPTIONS = 4` cap) generated 4 `832×480` keyframes: saved Cell 31 run completed in `196.2 s` (`240 s` wall-clock); later Q3 run (`185.9 s` `COMPLETED`, `196.6 s` elapsed incl. startup, `225 s` wall-clock) gives a **GPU-only estimate** of **`$0.1130` total / `$0.0283` per image** at `$2.07/GPU-h` (excluding storage, CPU, RAM, and LLM tokens).
   - Separate VLM judge behind deterministic `gate()`: `zai-org/GLM-5.3-Flash` (`3/3`, `4,671` tokens) and `nvidia/Nemotron-3.5-Super-VL` (`3/3`, `5,062` tokens); `MiniMaxAI/MiniMax-M3.1-Flash` returned HTTP `404`. Fresh replay verified **`15/15`** complete-brief consistency (`5/5` per fixture) and `Card(max_batches=1)` one-batch guardrail (`Batches: 1`, `Clips: None`).
-- **AI Creator Lab v2.1 Custom Agent ([`ai-creator-lab/`](coursework/02-homework-media-agent/ai-creator-lab/hw2-ai-creator-lab.ipynb)):**
-  - Custom Sana batch worker ([`job_gen_hw2.py`](coursework/02-homework-media-agent/ai-creator-lab/job_gen_hw2.py)) with pre-load CUDA `Conv2d` cuDNN probe and VAE forward hook; staged S3 download with Pillow/JSON checks and atomic rollback ([`hw2_storage.py`](coursework/02-homework-media-agent/ai-creator-lab/hw2_storage.py)); `StrictBool` rubrics & `MAX_RETRIES_PER_SCENE = 1` cap; **12 zero-cost offline unit tests** ([`validate_hw2_offline.py`](coursework/02-homework-media-agent/ai-creator-lab/validate_hw2_offline.py)) + [8 curated gallery PNGs](coursework/02-homework-media-agent/README.md#curated-visual-gallery-ai-creator-labartifactsgallery) including an honest Scene 4 failure case study. *(v2.1 hardening is offline-tested, pending a live H100 rehearsal.)*
+- **AI Creator Lab Modular Package & Custom Agent ([`ai-creator-lab/`](coursework/02-homework-media-agent/ai-creator-lab/README.md)):**
+  - Refactored domain logic out of [`hw2-ai-creator-lab.ipynb`](coursework/02-homework-media-agent/ai-creator-lab/hw2-ai-creator-lab.ipynb) into [`ai_creator_lab/`](coursework/02-homework-media-agent/ai-creator-lab/ai_creator_lab/__init__.py) (`config`, `models`, `prompts`, `state`, `storage`) with a standalone Nebius worker ([`job_gen_hw2.py`](coursework/02-homework-media-agent/ai-creator-lab/job_gen_hw2.py)), explicit `CONFIRM_GPU_RUN = False` / `CONFIRM_JUDGE_RUN = False` guards, hardened S3 ingestion/rollback, and [8 curated gallery PNGs](coursework/02-homework-media-agent/README.md#curated-visual-gallery-ai-creator-labartifactsgallery) (from pre-v2.1 H100 runs) including an honest Scene 4 failure study.
+  - Verified locally offline with **`180` passing pytest tests** (`167` personal in [`tests/`](tests/conftest.py) + `13` upstream Mediafactory checks) at **`95.56%` coverage** on personal modules, **`14/14` legacy checks** ([`validate_hw2_offline.py`](coursework/02-homework-media-agent/ai-creator-lab/validate_hw2_offline.py)), clean Ruff lint/format, and a local [GitHub Actions workflow](.github/workflows/ci.yml) *(pending remote CI execution and live H100 v2.1 rehearsal)*.
 
 ---
 
 ## Technologies Used
 - **Cloud & Serverless GPU:** Nebius Serverless AI (Preemptible L40S Endpoints, Spot H100 Jobs), `nebius-serverless` SDK, Nebius CLI, S3-compatible Object Storage (`aws s3` / `boto3`)
 - **Models:** Sana 1.6B (`Efficient-Large-Model/Sana_1600M_1024px_diffusers`), Nebius Token Factory VLMs (`zai-org/GLM-5.3-Flash`, `nvidia/Nemotron-3.5-Super-VL`)
-- **Engineering Stack:** Python 3.12 (`uv`), PydanticAI, Pydantic v2, Pillow, Docker, JupyterLab, `unittest`
+- **Engineering Stack:** Python 3.12 (`uv`), PydanticAI, Pydantic v2, Pillow, Docker, JupyterLab, `pytest`, `ruff`, GitHub Actions (local workflow `.github/workflows/ci.yml`, pending remote run)
 
 ---
 
 ## Running Safely
 - Copy each module's `.env.example` to `.env` locally; never commit credentials or bucket keys.
 - GPU Endpoint, Spot Job, and Token Factory cells incur real charges — execute cells deliberately rather than using **Run All**, and verify teardown with `nebius ai endpoint list` and `nebius ai job list`.
-- Run offline reliability tests at `$0` cloud cost:
+- Run the offline test suite and linters from the repository root at `$0` cloud cost (see [AI Creator Lab Documentation](coursework/02-homework-media-agent/ai-creator-lab/README.md) for PowerShell syntax and full details):
   ```bash
-  uv run python coursework/02-homework-media-agent/ai-creator-lab/validate_hw2_offline.py
+  uv sync --frozen --extra dev
+  uv run --no-sync ruff check coursework/02-homework-media-agent/ai-creator-lab tests
+  COVERAGE_FILE=/tmp/.coverage-ai-creator-lab uv run --no-sync --with pytest-cov --with nbformat pytest --cov=ai_creator_lab --cov=hw2_storage --cov=job_gen_hw2 --cov-report=term-missing --cov-fail-under=90
+  uv run --no-sync --with nbformat python -B coursework/02-homework-media-agent/ai-creator-lab/validate_hw2_offline.py
   ```
 
 ---

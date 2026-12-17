@@ -1,12 +1,12 @@
 # Module 2 — Multi-Agent Media Workflows & Reliability Engineering
 
-[← Back to Repository Root](../../README.md) · [← Coursework Index](../README.md) · [Official Module 2](../../02-multi-agent-media-workflows/README.md)
+[← Back to Repository Root](../../README.md) · [← Coursework Index](../README.md) · [AI Creator Lab Engineering Docs](ai-creator-lab/README.md) · [Official Module 2](../../02-multi-agent-media-workflows/README.md)
 
 This folder documents my Module 2 engineering work, split cleanly between:
 1. **Part 1 — Recorded Official Lessons (`official-lessons/`):** Executed notebooks for Lesson 2.3 (Serverless GPU Endpoint & Spot H100 Job tools) and Lesson 2.4 (structured VLM image judge, model benchmark, and deterministic video gate).
-2. **Part 2 — AI Creator Lab Custom Agent (`ai-creator-lab/`):** An extension of Module 1's *AI Creator Lab* into a bounded multi-agent image workflow featuring a pre-load CUDA `Conv2d` cuDNN probe, verified S3 download/rollback staging, `StrictBool` Pydantic rubrics, and 12 zero-cost offline unit tests.
+2. **Part 2 — AI Creator Lab Modular Package (`ai-creator-lab/`):** An extension of Module 1's *AI Creator Lab* refactored into the modular Python package [`ai_creator_lab/`](ai-creator-lab/ai_creator_lab/__init__.py) (`config`, `models`, `prompts`, `state`, `storage`), thin notebook orchestration, a standalone Spot H100 worker (`job_gen_hw2.py`), hardened S3 ingestion/rollback, `167` pytest tests in [`tests/`](../../tests/conftest.py) (`95.56%` coverage), `14/14` legacy checks, clean Ruff lint/format checks, and a local [GitHub Actions CI workflow](../../.github/workflows/ci.yml).
 
-> **Educational Scope & Verification Boundary:** All experiments here are educational coursework runs on Nebius Serverless AI, **not** production deployments. In addition, the v2.1 hardening in `ai-creator-lab/` (`job_gen_hw2.py`, `hw2_storage.py`, `hw2-ai-creator-lab.ipynb`) is **offline-tested** (`12/12` mocked unit tests passing) and awaits a live H100 rehearsal; the curated gallery images below come from earlier recorded pre-v2.1 live H100 runs.
+> **Educational Scope & Verification Boundary:** All experiments here are educational coursework runs on Nebius Serverless AI, **not** production deployments. The modular `ai_creator_lab/` package and v2.1 hardening are **offline-tested locally** (`180` passing pytest tests: `167` personal + `13` upstream Mediafactory checks; `14/14` legacy checks) and await a live H100 rehearsal; [.github/workflows/ci.yml](../../.github/workflows/ci.yml) is configured locally and has **not** executed on remote GitHub Actions yet. The curated gallery images below come from earlier recorded pre-v2.1 live H100 runs.
 
 ---
 
@@ -14,41 +14,48 @@ This folder documents my Module 2 engineering work, split cleanly between:
 
 ```mermaid
 flowchart TB
-    subgraph G1["Control & Orchestration"]
+    subgraph G1["Notebook Orchestration (hw2-ai-creator-lab.ipynb)"]
         direction TB
-        C["Scene Selection & Config<br/>CONFIRM_GPU_RUN=False default"]
-        O["PydanticAI Orchestrator<br/>MAX_IMAGES_PER_JOB=4 · GPU_JOB_LOCK"]
-        C --> O
+        NB["Thin Execution Cells<br/>CONFIRM_GPU_RUN=False · CONFIRM_JUDGE_RUN=False"]
+        AG["PydanticAI Media Agent<br/>generate_batch · review_asset · regenerate_batch"]
+        NB --> AG
     end
 
-    subgraph G2["Nebius Spot H100 Job (santa-worker:v0.1.0)"]
+    subgraph G2["ai_creator_lab Package"]
         direction TB
-        D["diagnose_cuda()<br/>Pre-load Conv2d cuDNN probe"]
-        S["Sana 1.6B Inference<br/>+ VAE Forward Hook"]
-        D -->|"Verified backend"| S
+        CF["config.py & models.py<br/>RunConfig · Review · StoryboardChecks · StrictBool"]
+        PR["prompts.py & state.py<br/>SCENES · RECOVERY_GUIDANCE · prepare_*_batch · manifest"]
+        CF --> PR
     end
 
-    subgraph G3["Storage & Verified Ingestion"]
+    subgraph G3["Standalone GPU Worker (job_gen_hw2.py)"]
         direction TB
-        B[("Nebius Object Storage (S3)")]
-        I["download_verified_job()<br/>Temp stage · PIL/JSON checks · Atomic rename"]
-        L["Local Run Artifacts"]
-        B --> I --> L
+        VR["validate_request()<br/>+ diagnose_cuda(torch) [prefer_no_cudnn=True default]"]
+        SN["Sana 1.6B Inference<br/>+ VAE Forward Pre-Hook -> metrics.json"]
+        VR -->|"Verified CUDA backend"| SN
     end
 
-    subgraph G4["VLM Quality Gate"]
+    subgraph G4["Storage & Verified Ingestion (storage.py / hw2_storage.py)"]
         direction TB
-        V["VLM Judge (GLM-5.3-Flash)<br/>StrictBool Review + StoryboardChecks"]
-        P["Accept Scene (PASS)"]
-        F["Halt Scene (Budget Exhausted)<br/>No fabricated PASS"]
-        V -->|"PASS"| P
-        V -->|"RETRY (budget exhausted)"| F
+        S3[("Nebius Object Storage (S3)")]
+        DL["download_verified_job()<br/>Dynamic endpoint · Timeout & redaction<br/>IEND + Image.load() · Non-masking rollback"]
+        LOC["Local Run Artifacts + run_manifest.json"]
+        S3 --> DL --> LOC
     end
 
-    O -->|"Submit batch"| D
-    S -->|"Upload PNGs + metrics.json"| B
-    L --> V
-    V -->|"RETRY (retries < 1)"| O
+    subgraph G5["Quality Gates (Offline CI & Local Tests)"]
+        direction TB
+        TS["Pytest Suite (tests/ · 167 tests · 95.56% cov)<br/>+ validate_hw2_offline.py (14/14)"]
+        CI["Ruff Lint/Format + Notebook Guards<br/>.github/workflows/ci.yml (local config)"]
+        TS --> CI
+    end
+
+    AG -->|"Batch & state checks"| G2
+    AG -->|"Spot H100 Job (injected script)"| VR
+    SN -->|"Upload PNGs + metrics.json"| S3
+    LOC -->|"judge_image() -> PASS / RETRY (max 1)"| AG
+    G2 -.->|"Offline verification"| TS
+    DL -.->|"Mocked S3 & rollback tests"| TS
 ```
 
 ---
@@ -84,30 +91,32 @@ Evaluated across the 3 official fixtures (`02-first-image.png` [`PASS`], `2b_gif
 
 ---
 
-## Part 2 — AI Creator Lab v2.1 Custom Agent (`ai-creator-lab/`)
+## Part 2 — AI Creator Lab Modular Architecture (`ai-creator-lab/`)
 
-### Architecture & Reliability Improvements Over Course Baseline
-1. **Explicit Execution & Cost Guardrails ([`hw2-ai-creator-lab.ipynb`](ai-creator-lab/hw2-ai-creator-lab.ipynb)):**
-   - Single-assignment config cell with `CONFIRM_GPU_RUN = False` safe default, `MAX_IMAGES_PER_JOB = 4`, `MAX_RETRIES_PER_SCENE = 1`, `GPU_JOB_LOCK`, and explicit `delete_unfinished_jobs` cleanup in `finally`.
-   - `StrictBool` Pydantic schemas (`Review`, `StoryboardChecks`) rejecting coerced strings/nulls and requiring explicit non-empty `problems` and `fix` whenever `verdict == "RETRY"`.
-   - `validate_run_state()` and `is_preempted()` checks handling spot `ERROR`/`FAILED` + `Preempted` states cleanly.
-2. **Pre-Load CUDA Diagnostic & VAE Hook ([`job_gen_hw2.py`](ai-creator-lab/job_gen_hw2.py)):**
-   - `diagnose_cuda(torch)` runs a minimal `Conv2d` probe with `cuDNN=True` and `cuDNN=False` **before** spending ~50s loading Sana 1.6B, failing fast if both backends fail.
-   - Forward pre-hook (`log_vae_conv_input`) on `pipe.vae.decoder.conv_out` logs runtime tensor shapes/dtypes; adds `width`/`height` (`512×512`) and per-item deterministic seeding (`SEED_START + scene_id - 1` + `RETRY_SEED_OFFSET`).
-3. **Verified S3 Staged Ingestion & Rollback ([`hw2_storage.py`](ai-creator-lab/hw2_storage.py)):**
-   - Extracted from earlier `gpu_utils.py` experiments so shared upstream code stays clean.
-   - `download_verified_job()` downloads into an isolated temp directory (with WSL `/mnt/` guard), validates non-empty files, Pillow `PNG` format/dimensions + `image.verify()`, cross-checks `metrics.json` seeds/latencies/dimensions, stages into `.job-stage-*`, performs an atomic `payload.rename(job_dir)`, and rolls back all copied scene files on failure.
-4. **Zero-Cost Offline Test Suite ([`validate_hw2_offline.py`](ai-creator-lab/validate_hw2_offline.py)):**
-   - **12/12 `unittest` cases passing** without spending cloud credits (AST/compile checks, config defaults, prompt assembly, `StrictBool` validation, run-state machine, spot preemption records, `FakeTorch` `diagnose_cuda` selection/fail-fast, and 8 mocked S3 failure/corruption/rollback subtests).
+See [`ai-creator-lab/README.md`](ai-creator-lab/README.md) for the complete module breakdown, engineering trade-offs, and reproduction steps.
+
+### Key Engineering Improvements Over Course Baseline
+1. **Modular Python Package & Thin Notebook ([`ai_creator_lab/`](ai-creator-lab/ai_creator_lab/__init__.py), [`hw2-ai-creator-lab.ipynb`](ai-creator-lab/hw2-ai-creator-lab.ipynb)):**
+   - Extracted pure domain logic from notebook cells into [`config.py`](ai-creator-lab/ai_creator_lab/config.py) (`RunConfig`, `SPOT_RATE_USD_PER_HOUR=2.07`), [`models.py`](ai-creator-lab/ai_creator_lab/models.py) (`StrictBool` `Review`, `StoryboardChecks`, `ScenePrompt`, `CreatorState`), [`prompts.py`](ai-creator-lab/ai_creator_lab/prompts.py) (`SCENES`, `RECOVERY_GUIDANCE`, `JUDGE_INSTRUCTIONS`, `build_prompt`), [`state.py`](ai-creator-lab/ai_creator_lab/state.py) (`prepare_initial_batch`, `prepare_retry_batch`, `validate_run_state`, `is_preempted`, `build_run_manifest`), and [`storage.py`](ai-creator-lab/ai_creator_lab/storage.py).
+   - Notebook keeps both `CONFIRM_GPU_RUN = False` and `CONFIRM_JUDGE_RUN = False` disabled by default, clears all outputs/execution counts, enforces `MAX_IMAGES_PER_JOB = 4` and `MAX_RETRIES_PER_SCENE = 1`, serializes calls with `GPU_JOB_LOCK`, and runs `delete_unfinished_jobs` in `finally`.
+2. **Standalone GPU Worker ([`job_gen_hw2.py`](ai-creator-lab/job_gen_hw2.py)):**
+   - Remains 100% standalone (zero `ai_creator_lab` or `hw2_storage` imports) so it can be injected directly into `docker.io/mnrozhkov/santa-worker:v0.1.0` at `/job/job_gen.py`.
+   - `diagnose_cuda(torch)` probes `Conv2d` with `cuDNN=True` and `cuDNN=False` before loading Sana 1.6B, honoring `DEFAULT_PREFER_NO_CUDNN = True` (configurable via `AI_CREATOR_PREFER_NO_CUDNN`). Adds `validate_request()`, metric bounds validation, and a `pipe.vae.decoder.conv_out` forward pre-hook.
+3. **Hardened S3 Ingestion & Compatibility Shim ([`storage.py`](ai-creator-lab/ai_creator_lab/storage.py), [`hw2_storage.py`](ai-creator-lab/hw2_storage.py)):**
+   - Resolves `S3_ENDPOINT_URL` dynamically, enforces subprocess timeouts (`120 s` default), redacts `s3://<bucket>`, AWS keys, and bearer tokens from error messages, checks `PNG_IEND_TRAILER` + `Image.verify()` + reopened `Image.load()`, enforces WSL `/mnt/` temp guards and destination collision checks, performs atomic `payload.rename(job_dir)`, and logs cleanup `OSError`s without masking root exceptions during rollback.
+   - `hw2_storage.py` preserves backward compatibility (including `patch.object(hw2_storage, "s3", ...)` and dynamic `S3_ENDPOINT`).
+4. **Offline Test Suite, Ruff & Local CI ([`tests/`](../../tests/conftest.py), [`validate_hw2_offline.py`](ai-creator-lab/validate_hw2_offline.py), [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)):**
+   - **`167` personal pytest tests** (`95.56%` coverage across `ai_creator_lab/`, `hw2_storage.py`, and `job_gen_hw2.py`, alongside `13` upstream Mediafactory tests = `180` total local passes), **`14/14` legacy checks**, clean `ruff check` and `ruff format --check`, and a local CI workflow ready for remote execution on push.
 
 ### Offline-Tested vs. Live-Verified Status
 
 | Capability | Verification Status | Evidence |
 |---|---|---|
-| Config invariants, `StrictBool` schemas, state machine, prompt builder | **Offline-tested (`12/12`)** | `validate_hw2_offline.py` (`OfflineTests`) |
-| `diagnose_cuda` fallback & fail-fast; `download_verified_job` staging & rollback; `is_preempted` | **Offline-tested (`12/12`, mocked)** | `validate_hw2_offline.py` (`ReliabilityTests`) |
+| Domain package (`ai_creator_lab/`), schemas, prompts, state, shim, standalone worker validation | **Offline-tested (`167` pytest + `14` legacy)** | [`tests/unit/`](../../tests/unit/test_config.py) · `validate_hw2_offline.py` |
+| Mocked agent tools (`generate_batch`, `review_asset` cache/mismatch, `regenerate_batch`) & S3 rollback/corruption handling | **Offline-tested (mocked, `95.56%` cov)** | [`tests/integration/`](../../tests/integration/test_agent_workflow.py) |
+| Ruff check/format & notebook schema/compile/guard verification | **Locally verified** | `ruff check` · `nbformat.validate` · `ci.yml` *(remote CI not yet run)* |
 | Multi-scene Sana 1.6B H100 Spot Jobs + VLM Judge loop | **Live-verified (pre-v2.1 runs)** | Recorded runs `20261215T165615Z-5f8a17` (`~52 s` load, `~5.98–6.12 s` first img, `~0.64–0.76 s` batch imgs) & `20261216T022102Z-3b0ae5` |
-| End-to-end live H100 run of v2.1 (`job_gen_hw2.py` + `hw2_storage.py`) | **Pending live rehearsal** | Intentionally deferred (`CONFIRM_GPU_RUN = False`, no GPU spend in Phase 2) |
+| End-to-end live H100 run of modular v2.1 package + worker | **Pending live rehearsal** | Intentionally deferred (`CONFIRM_GPU_RUN = False`, `CONFIRM_JUDGE_RUN = False`) |
 
 ---
 
@@ -140,9 +149,13 @@ Scene 4 asked Sana 1.6B (`512×512`) to render a **flat 2×3 six-panel storyboar
 ## Reproduction & Cost Warnings
 
 1. **Environment:** Configure `02-multi-agent-media-workflows/code/.env` from `.env.example` (never commit `.env` or bucket credentials).
-2. **Zero-Cost Offline Verification:**
+2. **Zero-Cost Offline Verification (from repository root):**
    ```bash
-   uv run python coursework/02-homework-media-agent/ai-creator-lab/validate_hw2_offline.py
+   uv sync --frozen --extra dev
+   uv run --no-sync ruff check coursework/02-homework-media-agent/ai-creator-lab tests
+   uv run --no-sync ruff format --check coursework/02-homework-media-agent/ai-creator-lab tests
+   COVERAGE_FILE=/tmp/.coverage-ai-creator-lab uv run --no-sync --with pytest-cov --with nbformat pytest --cov=ai_creator_lab --cov=hw2_storage --cov=job_gen_hw2 --cov-report=term-missing --cov-fail-under=90
+   uv run --no-sync --with nbformat python -B coursework/02-homework-media-agent/ai-creator-lab/validate_hw2_offline.py
    ```
 3. **Paid Cells Warning:**
    - Do **not** click **Run All** on [`03-gpu-tools-recorded.ipynb`](official-lessons/03-gpu-tools-recorded.ipynb) or [`hw2-ai-creator-lab.ipynb`](ai-creator-lab/hw2-ai-creator-lab.ipynb).
