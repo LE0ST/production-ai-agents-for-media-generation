@@ -1,5 +1,7 @@
 # AI Creator Lab — 10-Asset Generation
 
+[← Back to Repository Root](../../../README.md) · [← Coursework Index](../../../coursework/README.md) · [Official Module 1](../../README.md) · [Extracted HW1 Notebook](../../../coursework/01-homework-ai-creator-lab/hw1-ai-creator-lab.ipynb)
+
 A generative AI experiment exploring multi-scene visual storytelling with a recurring character, powered by **Sana 1.6B** on **Nebius Serverless AI**.
 
 ## 1. Project overview
@@ -160,9 +162,9 @@ The Nebius Endpoint configuration displayed an estimated total price of **$0.81/
 
 Billing recorded **$0.19** for GPU usage and **0.30 GPU-hours** (rounded). Their ratio gives an approximate GPU hourly rate:
 
-$
-P_{GPU} = 0.19 / 0.30 = \$0.633333/hour
-$
+$$
+P_{\text{GPU}} = 0.19 / 0.30 = \$0.633333/\text{hour}
+$$
 
 This estimate is inferred from rounded Billing values, not a verified exact historical preemptible rate. The metrics record therefore keeps `exact_compute_rate_verified` set to `false`.
 
@@ -207,7 +209,7 @@ This directory contains:
 | `startup-logs.txt` | Recovered Endpoint startup logs |
 | `README.md` | Project documentation |
 
-The original generation run is preserved separately in the notebook's `code/runs/` directory.
+The original raw generation run is kept locally in `01-consistent-media-generation-on-serverless-gpus/code/runs/` (gitignored and therefore excluded from fresh clones); all 10 verified assets, `metrics.json`, and `startup-logs.txt` are committed in this directory.
 
 ## 9. Reproducibility and integrity
 
