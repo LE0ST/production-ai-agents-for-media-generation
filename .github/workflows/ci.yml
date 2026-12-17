@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Offline Quality & Tests (Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COVERAGE_FILE: /tmp/.coverage-ci
+      UV_NO_PROGRESS: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install locked project and dev dependencies
+        run: uv sync --frozen --extra dev
+
+      - name: Ruff lint check (personal modules and tests)
+        run: uv run --no-sync ruff check coursework/02-homework-media-agent/ai-creator-lab tests
+
+      - name: Ruff format check (personal modules and tests)
+        run: uv run --no-sync ruff format --check coursework/02-homework-media-agent/ai-creator-lab tests
+
+      - name: Run full pytest suite with coverage gate
+        run: |
+          uv run --no-sync --with pytest-cov --with nbformat \
+            pytest \
+            --cov=ai_creator_lab \
+            --cov=hw2_storage \
+            --cov=job_gen_hw2 \
+            --cov-report=term-missing \
+            --cov-fail-under=90
+
+      - name: Validate notebooks, top-level await compilation, and cost guards
+        run: |
+          uv run --no-sync --with nbformat python - <<'PY'
+          import ast
+          from pathlib import Path
+          import nbformat
+
+          nb_paths = sorted(
+              p for p in Path("coursework").rglob("*.ipynb")
+              if "provenance-local" not in p.parts and ".ipynb_checkpoints" not in p.parts
+          )
+          assert nb_paths, "No coursework notebooks discovered"
+          for nb_path in nb_paths:
+              nb = nbformat.read(nb_path, as_version=4)
+              nbformat.validate(nb)
+              print(f"Validated schema: {nb_path.as_posix()} ({len(nb.cells)} cells)")
+
+          hw2_nb_path = Path("coursework/02-homework-media-agent/ai-creator-lab/hw2-ai-creator-lab.ipynb")
+          hw2_nb = nbformat.read(hw2_nb_path, as_version=4)
+          sources = ["".join(cell["source"]) for cell in hw2_nb.cells]
+          for idx, cell in enumerate(hw2_nb.cells):
+              if cell["cell_type"] == "code":
+                  compile(sources[idx], f"cell {idx}", "exec", ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+                  assert cell.get("outputs", []) == [], f"Unexpected output in cell {idx}"
+                  assert cell.get("execution_count") is None, f"Unexpected execution_count in cell {idx}"
+
+          config_cell = next(s for s in sources if "CONFIRM_GPU_RUN = False" in s)
+          assert "CONFIRM_JUDGE_RUN = False" in config_cell
+          assert "if not CONFIRM_GPU_RUN:" in next(s for s in sources if "def run_gpu_batch" in s)
+          assert "if not CONFIRM_JUDGE_RUN:" in next(
+              s for s in sources if "await judge_image" in s and "REFERENCE_CASES" in s
+          )
+          assert "if not CONFIRM_GPU_RUN:" in next(s for s in sources if "state = CreatorState()" in s)
+          print("Verified HW2 notebook compilation and disabled execution guards.")
+          PY
+
+      - name: Run legacy offline regression suite
+        run: uv run --no-sync --with nbformat python -B coursework/02-homework-media-agent/ai-creator-lab/validate_hw2_offline.py
